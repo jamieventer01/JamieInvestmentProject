@@ -36,27 +36,24 @@ df = get_raw_stock_data()
     ],
     [
         Input("ticker_select", "value"),
-        Input("checklist_select", "value"),
         Input("signal_select", "value"),
+        Input("performance_select", "value"),
     ],
 )
-def sync_input(stock_selection, checklist_selection, signal_name):
+def sync_input(stock_selection, signal_name, performance_name):
 
     # Filter the stock data based on the selected ticker
     df_stock_data = df.loc[df["Ticker"] == stock_selection]
     df_stock_data = df_stock_data.sort_values(by=["Date"], ascending=True)
-    print(df_stock_data.dtypes)
+
     # Calculate the price changes
     df_price_changes = get_change(df_stock_data, num)
-    print(df_price_changes.dtypes)
-    fig_scatter_mom = create_momentum_scatter(df_price_changes, signal_name)
+    fig_scatter_mom = create_momentum_scatter(df_price_changes, performance_name)
 
     # Try to access the checklist header, catch exception if list is empty
     try:
-        fig_scatter_header = stock_selection + " chart of " + checklist_selection[0]
-        df_filtered_checklist = df_price_changes.dropna(subset=checklist_selection)
-        print(df_filtered_checklist.dtypes)
-        fig_checklist = create_checklist_chart(df_filtered_checklist, checklist_selection)
+        fig_scatter_header = stock_selection
+        fig_checklist = create_checklist_chart(df_price_changes)
         fig_checklist_header = stock_selection + " multi line chart"
     except IndexError:
         fig_scatter_header = "No checklist options selected"
@@ -72,8 +69,8 @@ def sync_input(stock_selection, checklist_selection, signal_name):
     fig_volume_header = stock_selection + " volume chart"
 
     # Get buy/sell returns and table data
-    buy_av, sell_av = get_buysell_return(df_price_changes, signal_name, "next_1d")
-    fig_buysell_table = get_yearly_buysell_return(df_price_changes, signal_name, "next_1d")
+    buy_av, sell_av = get_buysell_return(df_price_changes, performance_name, "next_1d")
+    fig_buysell_table = get_yearly_buysell_return(df_price_changes, performance_name, "next_1d")
     fig_buysell_table["Date"] = fig_buysell_table["Date"].astype(str)
     fig_buysell_table_data = fig_buysell_table.to_dict("records")
 

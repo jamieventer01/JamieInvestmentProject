@@ -20,6 +20,7 @@ def create_volume_chart(df):
 
     layout = dict(
         plot_bgcolor=load_figure_template("SLATE"),
+        yaxis_title="Volume",
         margin=dict(t=0, b=0, r=0, l=0, pad=0),
         xaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray"),
         yaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray"),
@@ -56,8 +57,9 @@ def create_close_chart(df):
 
 
 # This function generates a line chart based on user-selected checklist items, plotting their values over time.
-def create_checklist_chart(df, checklist_select):
+def create_checklist_chart(df):
 
+    checklist_select = ["Close", "Open", "High", "Low"]
     checklist_and_year = ["Date"] + checklist_select
     df_filtered_stock_data = df[df[checklist_and_year] != 0].dropna(
         subset=checklist_and_year
@@ -76,9 +78,11 @@ def create_checklist_chart(df, checklist_select):
         )
 
     fig.update_layout(
-        # title="Line Chart with Selected Traces",
-        xaxis_title="X-axis",
-        yaxis_title="Values",
+        yaxis_title="Stock Prices, USD",
+        plot_bgcolor=load_figure_template("SLATE"),
+        margin=dict(t=0, b=0, r=0, l=0, pad=0),
+        xaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray"),
+        yaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray"),
     )
 
     return fig
@@ -94,10 +98,15 @@ def create_buysell_bar_chart(buy_av, sell_av):
         df,
         x="Signal",
         y="Return",
-        title="Buy vs Sell Returns",
+        # title="Buy vs Sell Returns",
         labels={"Return": "Average Return"},
         color="Signal",
         text="Return",
+    )
+
+    fig.update_layout(
+        plot_bgcolor = load_figure_template("SLATE"),
+        margin=dict(t=0, b=0, r=0, l=0, pad=0)
     )
 
     return fig
@@ -135,6 +144,7 @@ def create_momentum_scatter(df, mom_name):
         mode="lines",
         line=dict(color="yellow", width=2),
         name="Regression Line",
+        showlegend=False
     )
 
     fig = go.Figure()
@@ -155,9 +165,12 @@ def create_momentum_scatter(df, mom_name):
     )
     # Update layout
     fig.update_layout(
-        title="Scatter Plot with Regression Line",
+        # title="Scatter Plot with Regression Line",
         xaxis_title=x_name,
         yaxis_title="next_1d",
+        plot_bgcolor=load_figure_template("SLATE"),
+        margin=dict(t=0, b=0, r=0, l=0, pad=0),
+
     )
 
     return fig
@@ -190,7 +203,7 @@ def create_residuals_normal_dist_chart(df, mom_name):
     y_pred = (slope * x) + intercept
     residuals = y - y_pred
 
-    residuals.to_csv("//Users/jamieventer/residuals.csv")
+    # residuals.to_csv("//Users/jamieventer/residuals.csv")
 
     # Removing outliers using IQR
     q1, q3 = np.percentile(residuals, [25, 75])
@@ -226,10 +239,12 @@ def create_residuals_normal_dist_chart(df, mom_name):
     )
 
     fig.update_layout(
-        title="Histogram of Residuals with Normal Distribution Fit",
+        # title="Histogram of Residuals with Normal Distribution Fit",
         xaxis_title="Residuals",
         yaxis_title="Frequency",
-        bargap=0.05
+        bargap=0.05,
+        plot_bgcolor=load_figure_template("SLATE"),
+        margin=dict(t=0, b=0, r=0, l=0, pad=0),
     )
 
     return fig

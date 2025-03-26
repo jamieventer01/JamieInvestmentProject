@@ -45,86 +45,98 @@ def app_layout():
             dbc.Tabs(
                 [
                     dbc.Tab(
+                        dbc.Row(
+                            [
+                                dbc.Col(
+                                    dbc.Card(
+                                        [
+                                            dbc.CardHeader(id="checklist_plot_header"),
+                                            dbc.CardBody(
+                                                dcc.Graph(id="checklist_plot"),
+                                            ),
+                                        ],
+                                        style={"padding": "0px", "margin": "0px"},
+                                    ),
+                                    width=6,
+                                ),
+                                dbc.Col(
+                                    dbc.Card(
+                                        [
+                                            dbc.CardHeader(id="volume_header"),
+                                            dbc.CardBody(
+                                                dcc.Graph(id="volume_chart"),
+                                            ),
+                                        ],
+                                        style={"padding": "0px", "margin": "0px"},
+                                    ),
+                                    width=6,
+                                ),
+                            ],
+                        ),
+                        label="Stock Description",
+                    ),
+                    dbc.Tab(
                         dbc.Card(
                             [
-                                dbc.CardHeader("DESCRIPTIVE CHARTS"),
+                                # dbc.CardHeader("MOMENTUM SIGNAL"),
                                 dbc.CardBody(
                                     [
+                                        dbc.Row(
+                                            dcc.Dropdown(
+                                                id="signal_select",
+                                                options=[
+                                                    "buysell_5d",
+                                                    "buysell_20d",
+                                                    "buysell_60d",
+                                                ],
+                                                value="buysell_20d",
+                                                style={"width": "100%"},
+                                            ),
+                                        ),
+                                        html.Br(),
                                         dbc.Row(
                                             [
                                                 dbc.Col(
                                                     dbc.Card(
-                                                        [
-                                                            dbc.CardHeader(
-                                                                id="checklist_plot_header"
-                                                            ),
-                                                            dbc.CardBody(
-                                                                dbc.Row(
-                                                                    [
-                                                                        dbc.Col(
-                                                                            dcc.Graph(
-                                                                                id="checklist_plot"
-                                                                            ),
-                                                                            width=9,
-                                                                        ),
-                                                                        dbc.Col(
-                                                                            dbc.Card(
-                                                                                [
-                                                                                    dbc.Col(
-                                                                                        [
-                                                                                            dbc.Label(
-                                                                                                "CheckList"
-                                                                                            ),
-                                                                                            dcc.Checklist(
-                                                                                                id="checklist_select",
-                                                                                                options=[
-                                                                                                    {
-                                                                                                        "label": col.capitalize(),
-                                                                                                        "value": col,
-                                                                                                    }
-                                                                                                    for col in [
-                                                                                                        "Open",
-                                                                                                        "High",
-                                                                                                        "Low",
-                                                                                                        "Close",
-                                                                                                    ]
-                                                                                                ],
-                                                                                                value=[
-                                                                                                    "Open"
-                                                                                                ],
-                                                                                                style={
-                                                                                                    "color": "white"
-                                                                                                },
-                                                                                                labelStyle={
-                                                                                                    "display": "inline-block",
-                                                                                                    "width": "12em",
-                                                                                                    "line-height": "0.5em",
-                                                                                                },
-                                                                                            ),
-                                                                                        ],
-                                                                                        width=12,
-                                                                                    ),
-                                                                                ],
-                                                                                body=True,
-                                                                                style={
-                                                                                    "font-size": "large"
-                                                                                },
-                                                                            ),
-                                                                            width=3,
-                                                                        ),
-                                                                    ],
-                                                                ),
-                                                            ),
-                                                        ],
+                                                        dag.AgGrid(
+                                                            id="momentum_signal_table",
+                                                            rowData=[],  # Will be updated dynamically via callback
+                                                            columnDefs=[
+                                                                {
+                                                                    "field": "Date",
+                                                                    "headerName": "Date",
+                                                                },
+                                                                {
+                                                                    "field": "Buy Return",
+                                                                    "headerName": "Buy Return",
+                                                                },
+                                                                {
+                                                                    "field": "Sell Return",
+                                                                    "headerName": "Sell Return",
+                                                                },
+                                                            ],
+                                                            defaultColDef={
+                                                                "sortable": True,
+                                                                "filter": True,
+                                                                "resizable": True,
+                                                            },
+                                                            className="ag-theme-alpine",
+                                                            style={
+                                                                "height": "300px",
+                                                                "width": "100%",
+                                                            },
+                                                        )
                                                     ),
                                                     width=6,
                                                 ),
                                                 dbc.Col(
                                                     dbc.Card(
                                                         [
-                                                            dbc.CardHeader(id="volume_header"),
+                                                            dbc.CardHeader(
+                                                                id="residuals_norm_header"
+                                                            ),
                                                             dbc.CardBody(
-                                                                dcc.Graph(id="volume_chart")
+                                                                dcc.Graph(id="residuals_norm_dist")
                                                             ),
                                                         ],
                                                         style={"padding": "0px", "margin": "0px"},
@@ -137,17 +149,17 @@ def app_layout():
                                 ),
                             ],
                         ),
-                        label="Stock Description",
+                        label="Signal",
                     ),
                     dbc.Tab(
                         dbc.Card(
                             [
-                                dbc.CardHeader("MOMENTUM SIGNAL"),
+                                # dbc.CardHeader("MOMENTUM SIGNAL"),
                                 dbc.CardBody(
                                     [
                                         dbc.Row(
                                             dcc.Dropdown(
-                                                id="signal_select",
+                                                id="performance_select",
                                                 options=[
                                                     "buysell_5d",
                                                     "buysell_20d",
@@ -170,26 +182,8 @@ def app_layout():
                                                             ),
                                                         ],
                                                     ),
-                                                    width=6,
+                                                    width=4,
                                                 ),
-                                                dbc.Col(
-                                                    dbc.Card(
-                                                        [
-                                                            dbc.CardHeader(
-                                                                id="residuals_norm_header"
-                                                            ),
-                                                            dbc.CardBody(
-                                                                dcc.Graph(id="residuals_norm_dist")
-                                                            ),
-                                                        ]
-                                                    ),
-                                                    width=6,
-                                                ),
-                                            ],
-                                        ),
-                                        html.Br(),
-                                        dbc.Row(
-                                            [
                                                 dbc.Col(
                                                     dbc.Card(
                                                         [
@@ -199,7 +193,7 @@ def app_layout():
                                                             ),
                                                         ]
                                                     ),
-                                                    width=6,
+                                                    width=4,
                                                 ),
                                                 dbc.Col(
                                                     dbc.Card(
@@ -232,7 +226,7 @@ def app_layout():
                                                             },
                                                         )
                                                     ),
-                                                    width=6,
+                                                    width=4,
                                                 ),
                                             ],
                                         ),
@@ -240,7 +234,7 @@ def app_layout():
                                 ),
                             ],
                         ),
-                        label="Momentum",
+                        label="Performance",
                     ),
                 ],
                 id="card-tabs",
