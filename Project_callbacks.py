@@ -1,0 +1,101 @@
+from dash import Input, Output
+import plotly.graph_objects as go
+from Project_layout import app
+from Project_charts import (
+    create_momentum_scatter,
+    create_buysell_bar_chart,
+    create_volume_chart,
+    create_checklist_chart,
+    create_residuals_normal_dist_chart,
+)
+from Project_helpers import (
+    get_raw_stock_data,
+    get_change,
+    get_buysell_return,
+    get_yearly_buysell_return,
+)
+from Project_constants import num
+
+
+df = get_raw_stock_data()
+
+
+@app.callback(
+    [
+        Output("scatter_return_plot", "figure"),
+        Output("scatter_header", "children"),
+        Output("checklist_plot", "figure"),
+        Output("checklist_plot_header", "children"),
+        Output("volume_chart", "figure"),
+        Output("volume_header", "children"),
+        Output("bar_buysell_return", "figure"),
+        Output("buysell_header", "children"),
+        Output("residuals_norm_dist", "figure"),
+        Output("residuals_norm_header", "children"),
+        Output("Mean_buysell_returns", "rowData"),
+    ],
+    [
+        Input("ticker_select", "value"),
+        Input("checklist_select", "value"),
+        Input("signal_select", "value"),
+    ],
+)
+def sync_input(stock_selection, checklist_selection, signal_name):
+
+    # Filter the stock data based on the selected ticker
+    df_stock_data = df.loc[df["Ticker"] == stock_selection]
+    df_stock_data = df_stock_data.sort_values(by=["Date"], ascending=True)
+    print(df_stock_data.dtypes)
+    # Calculate the price changes
+    df_price_changes = get_change(df_stock_data, num)
+    print(df_price_changes.dtypes)
+    fig_scatter_mom = create_momentum_scatter(df_price_changes, signal_name)
+
+    # Try to access the checklist header, catch exception if list is empty
+    try:
+        fig_scatter_header = stock_selection + " chart of " + checklist_selection[0]
+        df_filtered_checklist = df_price_changes.dropna(subset=checklist_selection)
+        print(df_filtered_checklist.dtypes)
+        fig_checklist = create_checklist_chart(df_filtered_checklist, checklist_selection)
+        fig_checklist_header = stock_selection + " multi line chart"
+    except IndexError:
+        fig_scatter_header = "No checklist options selected"
+        fig_checklist = go.Figure()
+        fig_checklist_header = "No checklist options selected"
+
+    # Create residuals chart
+    fig_residuals = create_residuals_normal_dist_chart(df_price_changes, signal_name)
+    fig_residual_header = stock_selection + " normal distribution model"
+
+    # Create volume chart
+    fig_volume = create_volume_chart(df_price_changes)
+    fig_volume_header = stock_selection + " volume chart"
+
+    # Get buy/sell returns and table data
+    buy_av, sell_av = get_buysell_return(df_price_changes, signal_name, "next_1d")
+    fig_buysell_table = get_yearly_buysell_return(df_price_changes, signal_name, "next_1d")
+    fig_buysell_table["Date"] = fig_buysell_table["Date"].astype(str)
+    fig_buysell_table_data = fig_buysell_table.to_dict("records")
+
+    # Create buysell bar chart
+    fig_bar_return = create_buysell_bar_chart(buy_av, sell_av)
+    fig_bar_header = stock_selection + " buysell comparison"
+
+    # Return all figures
+    return (
+        fig_scatter_mom,
+        fig_scatter_header,
+        fig_checklist,
+        fig_checklist_header,
+        fig_volume,
+        fig_volume_header,
+        fig_bar_return,
+        fig_bar_header,
+        fig_residuals,
+        fig_residual_header,
+        fig_buysell_table_data,
+    )
+
+
+if __name__ == "__main__":
+    app.run_server(debug=True)
