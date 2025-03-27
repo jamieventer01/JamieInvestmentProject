@@ -122,7 +122,7 @@ def app_layout():
                                                             },
                                                             className="ag-theme-alpine",
                                                             style={
-                                                                "height": "300px",
+                                                                "height": "500px",
                                                                 "width": "100%",
                                                             },
                                                         )
@@ -221,7 +221,7 @@ def app_layout():
                                                             },
                                                             className="ag-theme-alpine",
                                                             style={
-                                                                "height": "300px",
+                                                                "height": "500px",
                                                                 "width": "100%",
                                                             },
                                                         )

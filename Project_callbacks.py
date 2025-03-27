@@ -49,7 +49,6 @@ def sync_input(stock_selection, signal_name, performance_name):
 
     # Calculate the price changes
     df_price_changes = get_change(df_stock_data, num)
-    print(df_price_changes.head(20))
     fig_scatter_mom = create_momentum_scatter(df_price_changes, performance_name)
 
     # Try to access the checklist header, catch exception if list is empty
@@ -71,15 +70,17 @@ def sync_input(stock_selection, signal_name, performance_name):
     fig_volume_header = stock_selection + " volume chart"
 
     # Get buy/sell signal
-    round_cols = {'Close': 3, signal_name: 3}
+    round_signal_cols = {'Close': 3, signal_name: 3}
     fig_buysell_signal_table = df_price_changes[["Date", "Close", signal_name]].dropna()
-    fig_buysell_signal_table = fig_buysell_signal_table.round(round_cols)
+    fig_buysell_signal_table = fig_buysell_signal_table.round(round_signal_cols)
     print(fig_buysell_signal_table.head())
     fig_buysell_signal_table_data = fig_buysell_signal_table.to_dict("records")
 
     # Get buy/sell returns and table data
+    round_perf_cols = {'Buy Return': 3, 'Sell Return': 3}
     buy_av, sell_av = get_buysell_return(df_price_changes, performance_name, "next_1d")
     fig_buysell_table = get_yearly_buysell_return(df_price_changes, performance_name, "next_1d")
+    fig_buysell_table = fig_buysell_table.round(round_perf_cols)
     fig_buysell_table["Date"] = fig_buysell_table["Date"].astype(str)
     fig_buysell_table_data = fig_buysell_table.to_dict("records")
 
