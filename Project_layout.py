@@ -85,11 +85,11 @@ def app_layout():
                                             dcc.Dropdown(
                                                 id="signal_select",
                                                 options=[
-                                                    "buysell_5d",
-                                                    "buysell_20d",
-                                                    "buysell_60d",
+                                                    "prev_5d",
+                                                    "prev_20d",
+                                                    "prev_60d",
                                                 ],
-                                                value="buysell_20d",
+                                                value="prev_20d",
                                                 style={"width": "100%"},
                                             ),
                                         ),
@@ -107,12 +107,12 @@ def app_layout():
                                                                     "headerName": "Date",
                                                                 },
                                                                 {
-                                                                    "field": "Buy Return",
-                                                                    "headerName": "Buy Return",
+                                                                    "field": "Close",
+                                                                    "headerName": "Close Price",
                                                                 },
                                                                 {
-                                                                    "field": "Sell Return",
-                                                                    "headerName": "Sell Return",
+                                                                    "field": "prev_20d",
+                                                                    "headerName": "Signal",
                                                                 },
                                                             ],
                                                             defaultColDef={
@@ -198,7 +198,7 @@ def app_layout():
                                                 dbc.Col(
                                                     dbc.Card(
                                                         dag.AgGrid(
-                                                            id="Mean_buysell_returns",
+                                                            id="mean_buysell_returns",
                                                             rowData=[],  # Will be updated dynamically via callback
                                                             columnDefs=[
                                                                 {

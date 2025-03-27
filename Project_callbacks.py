@@ -32,7 +32,8 @@ df = get_raw_stock_data()
         Output("buysell_header", "children"),
         Output("residuals_norm_dist", "figure"),
         Output("residuals_norm_header", "children"),
-        Output("Mean_buysell_returns", "rowData"),
+        Output("momentum_signal_table", "rowData"),
+        Output("mean_buysell_returns", "rowData"),
     ],
     [
         Input("ticker_select", "value"),
@@ -48,6 +49,7 @@ def sync_input(stock_selection, signal_name, performance_name):
 
     # Calculate the price changes
     df_price_changes = get_change(df_stock_data, num)
+    print(df_price_changes.head(20))
     fig_scatter_mom = create_momentum_scatter(df_price_changes, performance_name)
 
     # Try to access the checklist header, catch exception if list is empty
@@ -61,12 +63,19 @@ def sync_input(stock_selection, signal_name, performance_name):
         fig_checklist_header = "No checklist options selected"
 
     # Create residuals chart
-    fig_residuals = create_residuals_normal_dist_chart(df_price_changes, signal_name)
+    fig_residuals = create_residuals_normal_dist_chart(df_price_changes, performance_name)
     fig_residual_header = stock_selection + " normal distribution model"
 
     # Create volume chart
     fig_volume = create_volume_chart(df_price_changes)
     fig_volume_header = stock_selection + " volume chart"
+
+    # Get buy/sell signal
+    round_cols = {'Close': 3, signal_name: 3}
+    fig_buysell_signal_table = df_price_changes[["Date", "Close", signal_name]].dropna()
+    fig_buysell_signal_table = fig_buysell_signal_table.round(round_cols)
+    print(fig_buysell_signal_table.head())
+    fig_buysell_signal_table_data = fig_buysell_signal_table.to_dict("records")
 
     # Get buy/sell returns and table data
     buy_av, sell_av = get_buysell_return(df_price_changes, performance_name, "next_1d")
@@ -90,6 +99,7 @@ def sync_input(stock_selection, signal_name, performance_name):
         fig_bar_header,
         fig_residuals,
         fig_residual_header,
+        fig_buysell_signal_table_data,
         fig_buysell_table_data,
     )
 
