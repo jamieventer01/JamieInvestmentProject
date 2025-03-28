@@ -2,18 +2,14 @@ from dash import dcc, html, Dash
 import dash_ag_grid as dag
 import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
-#from main import sp500_tickers
+
 app = Dash(__name__, external_stylesheets=[dbc.themes.SLATE, dbc.icons.BOOTSTRAP])
-
-# app = Dash(__name__, external_stylesheets=[dbc.icons.BOOTSTRAP])
-# app = Dash(__name__)
-
 
 default_fig = go.Figure()
 default_fig.update_layout(
     template="plotly_dark",  # Ensures dark theme is applied
-    paper_bgcolor="rgba(0,0,0,0)",  # Matches dbc.SLATE background
-    plot_bgcolor="rgba(0,0,0,0)",
+    # paper_bgcolor="rgba(0,0,0,0)",  # Matches dbc.SLATE background
+    # plot_bgcolor="rgba(0,0,0,0)",
 )
 
 # Define the layout function
@@ -22,8 +18,9 @@ def app_layout():
         id="parent",
         children=[
             html.H1(
-                id="Stock Graphs",
-                style={"textAlign": "center", "marginTop": 40, "marginBottom": 40},
+                "MOMENTUM PROJECT",
+                # id="Stock Graphs",
+                style={"textAlign": "center", "marginTop": 20, "marginBottom": 20},
             ),
             dbc.Row(
                 [
@@ -98,6 +95,18 @@ def app_layout():
                                             [
                                                 dbc.Col(
                                                     dbc.Card(
+                                                        [
+                                                            dbc.CardHeader(id="signal_bar_header"),
+                                                            dbc.CardBody(
+                                                                dcc.Graph(id="signal_bar_plot",
+                                                                          figure=default_fig)
+                                                            ),
+                                                        ],
+                                                    ),
+                                                    width=4,
+                                                ),
+                                                dbc.Col(
+                                                    dbc.Card(
                                                         dag.AgGrid(
                                                             id="momentum_signal_table",
                                                             rowData=[],  # Will be updated dynamically via callback
@@ -127,7 +136,7 @@ def app_layout():
                                                             },
                                                         )
                                                     ),
-                                                    width=6,
+                                                    width=4,
                                                 ),
                                                 dbc.Col(
                                                     dbc.Card(
@@ -141,7 +150,7 @@ def app_layout():
                                                         ],
                                                         style={"padding": "0px", "margin": "0px"},
                                                     ),
-                                                    width=6,
+                                                    width=4,
                                                 ),
                                             ],
                                         ),

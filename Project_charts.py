@@ -32,28 +32,6 @@ def create_volume_chart(df):
 
 
 # This function generates a scatter plot of closing prices over time
-def create_close_chart(df):
-
-    x = df["Date"]
-    y = df["Close"]
-
-    data = go.Scatter(
-        x=x,
-        y=y,
-        mode="markers",
-        marker={"color": "grey", "size": 2},
-    )
-
-    layout = dict(
-        plot_bgcolor=load_figure_template("SLATE"),
-        margin=dict(t=0, b=0, r=0, l=0, pad=0),
-        xaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray"),
-        yaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray"),
-    )
-
-    fig_close = go.Figure(data=data, layout=layout)
-
-    return fig_close
 
 
 # This function generates a line chart based on user-selected checklist items, plotting their values over time.
@@ -81,8 +59,38 @@ def create_checklist_chart(df):
         yaxis_title="Stock Prices, USD",
         plot_bgcolor=load_figure_template("SLATE"),
         margin=dict(t=0, b=0, r=0, l=0, pad=0),
-        xaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray"),
-        yaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray"),
+        xaxis=dict(
+            showgrid=True,
+            zeroline=True,
+            mirror=True,
+            linecolor="gray",
+            rangeselector=dict(
+                buttons=list([
+                    dict(count=1,
+                         label="1m",
+                         step="month",
+                         stepmode="backward"),
+                    dict(count=6,
+                         label="6m",
+                         step="month",
+                         stepmode="backward"),
+                    dict(count=1,
+                         label="YTD",
+                         step="year",
+                         stepmode="todate"),
+                    dict(count=1,
+                         label="1y",
+                         step="year",
+                         stepmode="backward"),
+                    dict(step="all")
+                ])
+            ),
+            rangeslider=dict(
+                visible=True
+            ),
+            type="date"
+        ),
+        yaxis=dict(showgrid=True, zeroline=True, mirror=True, linecolor="gray")
     )
 
     return fig
@@ -248,4 +256,62 @@ def create_residuals_normal_dist_chart(df, mom_name):
     )
 
     return fig
+
+
+def create_signal_bar(df, mom_name):
+
+    valid_signal_data = df[["Date", mom_name]].dropna()  # Remove rows with NaNs
+
+    x = valid_signal_data["Date"]
+    y = valid_signal_data[mom_name]
+
+    # create bar chart
+    data = go.Bar(
+        x=x,
+        y=y,
+        # mode="markers",
+        marker={"color": "green"},
+    )
+
+    signal_mean = valid_signal_data[mom_name].mean()
+    signal_sd = valid_signal_data[mom_name].std()
+    top_limit = signal_mean + (2 * signal_sd)
+    bottom_limit = signal_mean - (2 * signal_sd)
+
+    top_line = [top_limit] * len(x)
+    bottom_line = [bottom_limit] * len(x)
+
+    limit_top_trace = go.Scatter(
+        x=x,  # Sort x values for a smooth line
+        y=top_line,  # Corresponding y values
+        mode="lines",
+        line=dict(color="red", width=2),
+        name="Top bound",
+        showlegend=False
+    )
+
+    limit_bottom_trace = go.Scatter(
+        x=x,  # Sort x values for a smooth line
+        y=bottom_line,  # Corresponding y values
+        mode="lines",
+        line=dict(color="red", width=2),
+        name="Bottom bound",
+        showlegend=False
+    )
+
+    fig = go.Figure()
+    fig.add_trace(data)
+    fig.add_trace(limit_top_trace)
+    fig.add_trace(limit_bottom_trace)
+
+    # Update layout
+    fig.update_layout(
+        # title="Scatter Plot with Regression Line",
+        yaxis_title="Momentum signal",
+        plot_bgcolor=load_figure_template("SLATE"),
+        margin=dict(t=0, b=0, r=0, l=0, pad=0),
+    )
+
+    return fig
+
 

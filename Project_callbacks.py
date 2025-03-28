@@ -1,4 +1,5 @@
 from dash import Input, Output
+import pandas as pd
 import plotly.graph_objects as go
 from Project_layout import app
 from Project_charts import (
@@ -7,6 +8,7 @@ from Project_charts import (
     create_volume_chart,
     create_checklist_chart,
     create_residuals_normal_dist_chart,
+    create_signal_bar
 )
 from Project_helpers import (
     get_raw_stock_data,
@@ -30,6 +32,8 @@ df = get_raw_stock_data()
         Output("volume_header", "children"),
         Output("bar_buysell_return", "figure"),
         Output("buysell_header", "children"),
+        Output("signal_bar_header", "children"),
+        Output("signal_bar_plot", "figure"),
         Output("residuals_norm_dist", "figure"),
         Output("residuals_norm_header", "children"),
         Output("momentum_signal_table", "rowData"),
@@ -46,6 +50,9 @@ def sync_input(stock_selection, signal_name, performance_name):
     # Filter the stock data based on the selected ticker
     df_stock_data = df.loc[df["Ticker"] == stock_selection]
     df_stock_data = df_stock_data.sort_values(by=["Date"], ascending=True)
+
+    df_stock_data['Date'] = df_stock_data['Date'].str.strip()
+    df_stock_data['Date'] = pd.to_datetime(df_stock_data['Date'], errors='coerce', utc=True).dt.date
 
     # Calculate the price changes
     df_price_changes = get_change(df_stock_data, num)
@@ -65,6 +72,10 @@ def sync_input(stock_selection, signal_name, performance_name):
     fig_residuals = create_residuals_normal_dist_chart(df_price_changes, performance_name)
     fig_residual_header = stock_selection + " normal distribution model"
 
+    # Create residuals chart
+    fig_signal_bar = create_signal_bar(df_price_changes, signal_name)
+    fig_signal_bar_header = stock_selection + " momentum signal"
+
     # Create volume chart
     fig_volume = create_volume_chart(df_price_changes)
     fig_volume_header = stock_selection + " volume chart"
@@ -73,7 +84,6 @@ def sync_input(stock_selection, signal_name, performance_name):
     round_signal_cols = {'Close': 3, signal_name: 3}
     fig_buysell_signal_table = df_price_changes[["Date", "Close", signal_name]].dropna()
     fig_buysell_signal_table = fig_buysell_signal_table.round(round_signal_cols)
-    print(fig_buysell_signal_table.head())
     fig_buysell_signal_table_data = fig_buysell_signal_table.to_dict("records")
 
     # Get buy/sell returns and table data
@@ -81,7 +91,7 @@ def sync_input(stock_selection, signal_name, performance_name):
     buy_av, sell_av = get_buysell_return(df_price_changes, performance_name, "next_1d")
     fig_buysell_table = get_yearly_buysell_return(df_price_changes, performance_name, "next_1d")
     fig_buysell_table = fig_buysell_table.round(round_perf_cols)
-    fig_buysell_table["Date"] = fig_buysell_table["Date"].astype(str)
+
     fig_buysell_table_data = fig_buysell_table.to_dict("records")
 
     # Create buysell bar chart
@@ -98,6 +108,8 @@ def sync_input(stock_selection, signal_name, performance_name):
         fig_volume_header,
         fig_bar_return,
         fig_bar_header,
+        fig_signal_bar_header,
+        fig_signal_bar,
         fig_residuals,
         fig_residual_header,
         fig_buysell_signal_table_data,
