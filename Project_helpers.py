@@ -5,10 +5,6 @@ import os
 import pandas as pd
 import mysql.connector
 
-# Load file path from environment variable
-Path = os.getenv("SHARE_PRICES_PATH", "/Users/jamieventer/sharetrading/share_prices.csv")
-
-
 # This function retrieves raw stock data from my MySQL database
 def get_raw_stock_data():
     db_config = {
@@ -23,12 +19,12 @@ def get_raw_stock_data():
         # Establish connection
         conn = mysql.connector.connect(**db_config)
         query = "SELECT * FROM share_prices"
-        df = pd.read_sql(query, conn)  # Fetch data into DataFrame
-        return df  # Return data if successful
+        df = pd.read_sql(query, conn)  # Fetches data into DataFrame
+        return df.drop_duplicates(subset=["Date", "Ticker"])  # Returns data if successful
 
     except mysql.connector.Error as e:
         print("Error: Unable to connect to the database.")
-        return pd.DataFrame()  # Return empty DataFrame to prevent crashes
+        return pd.DataFrame()  # Returns empty DataFrame to prevent crashes
 
     finally:
         if conn is not None and conn.is_connected():
@@ -87,4 +83,4 @@ def get_yearly_buysell_return(df, buysell_signal, fwd_return):
 
     return yearly_return
 
-# Everything from coding styles, One from technical skills
+

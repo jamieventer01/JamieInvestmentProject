@@ -15,7 +15,7 @@ def create_volume_chart(df):
         x=x,
         y=y,
         mode="markers",
-        marker={"color": "grey", "colorscale": "rainbow", "size": 2},
+        marker={"color": "grey", "size": 2},
     )
 
     layout = dict(
@@ -30,8 +30,6 @@ def create_volume_chart(df):
 
     return fig_volume
 
-
-# This function generates a scatter plot of closing prices over time
 
 
 # This function generates a line chart based on user-selected checklist items, plotting their values over time.
@@ -98,7 +96,6 @@ def create_checklist_chart(df):
 
 # Creates a bar chart comparing the average returns of buy and sell signals
 def create_buysell_bar_chart(buy_av, sell_av):
-    # Create a DataFrame with buy and sell returns
     df = pd.DataFrame({"Signal": ["Buy", "Sell"], "Return": [buy_av, sell_av]})
 
     # Create a bar chart using Plotly
@@ -106,7 +103,6 @@ def create_buysell_bar_chart(buy_av, sell_av):
         df,
         x="Signal",
         y="Return",
-        # title="Buy vs Sell Returns",
         labels={"Return": "Average Return"},
         color="Signal",
         text="Return",
@@ -178,7 +174,7 @@ def create_momentum_scatter(df, mom_name):
         yaxis_title="next_1d",
         plot_bgcolor=load_figure_template("SLATE"),
         margin=dict(t=0, b=0, r=0, l=0, pad=0),
-
+        showlegend=False
     )
 
     return fig
@@ -210,8 +206,6 @@ def create_residuals_normal_dist_chart(df, mom_name):
     slope, intercept, r_value, p_value, std_err = linregress(x, y)
     y_pred = (slope * x) + intercept
     residuals = y - y_pred
-
-    # residuals.to_csv("//Users/jamieventer/residuals.csv")
 
     # Removing outliers using IQR
     q1, q3 = np.percentile(residuals, [25, 75])
@@ -247,12 +241,12 @@ def create_residuals_normal_dist_chart(df, mom_name):
     )
 
     fig.update_layout(
-        # title="Histogram of Residuals with Normal Distribution Fit",
         xaxis_title="Residuals",
         yaxis_title="Frequency",
         bargap=0.05,
         plot_bgcolor=load_figure_template("SLATE"),
         margin=dict(t=0, b=0, r=0, l=0, pad=0),
+        showlegend=False
     )
 
     return fig
@@ -260,17 +254,16 @@ def create_residuals_normal_dist_chart(df, mom_name):
 
 def create_signal_bar(df, mom_name):
 
-    valid_signal_data = df[["Date", mom_name]].dropna()  # Remove rows with NaNs
+    valid_signal_data = df[["Date", mom_name]].dropna()
 
     x = valid_signal_data["Date"]
     y = valid_signal_data[mom_name]
 
     # create bar chart
-    data = go.Bar(
+    data = go.Scatter(
         x=x,
         y=y,
-        # mode="markers",
-        marker={"color": "green"},
+        line={"color": "orange"},
     )
 
     signal_mean = valid_signal_data[mom_name].mean()
@@ -304,12 +297,11 @@ def create_signal_bar(df, mom_name):
     fig.add_trace(limit_top_trace)
     fig.add_trace(limit_bottom_trace)
 
-    # Update layout
     fig.update_layout(
-        # title="Scatter Plot with Regression Line",
         yaxis_title="Momentum signal",
         plot_bgcolor=load_figure_template("SLATE"),
         margin=dict(t=0, b=0, r=0, l=0, pad=0),
+        showlegend=False
     )
 
     return fig
