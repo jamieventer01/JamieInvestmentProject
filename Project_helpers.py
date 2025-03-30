@@ -59,8 +59,8 @@ def get_change(df_change, numDays):
 # This function calculates the average forward return for buy and sell signals
 def get_buysell_return(df, buysell_signal, fwd_return):
 
-    buy_mean = df.loc[df[buysell_signal] == "buy", fwd_return].mean()
-    sell_mean = df.loc[df[buysell_signal] == "sell", fwd_return].mean()
+    buy_mean = df.loc[df[buysell_signal] == "buy", fwd_return].mean() * 100
+    sell_mean = df.loc[df[buysell_signal] == "sell", fwd_return].mean() * 100
 
     return buy_mean, sell_mean
 

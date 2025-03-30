@@ -96,16 +96,17 @@ def create_checklist_chart(df):
 
 # Creates a bar chart comparing the average returns of buy and sell signals
 def create_buysell_bar_chart(buy_av, sell_av):
-    df = pd.DataFrame({"Signal": ["Buy", "Sell"], "Return": [buy_av, sell_av]})
+    df = pd.DataFrame({"Signal": ["Buy", "Sell"], "Return": [round(buy_av,2), round(sell_av, 2)]})
 
     # Create a bar chart using Plotly
     fig = px.bar(
         df,
         x="Signal",
         y="Return",
-        labels={"Return": "Average Return"},
+        labels={"Return": "Average Return, %"},
         color="Signal",
         text="Return",
+        color_discrete_map={"Buy": "green", "Sell": "red"},
     )
 
     fig.update_layout(
@@ -161,11 +162,11 @@ def create_momentum_scatter(df, mom_name):
         y=max(y),  # Position annotation near max y
         text=f"Slope: {slope:.4f}<br>Intercept: {intercept:.4f}<br>R-value: {r_value:.4f}<br>P-value: {p_value:.4f}<br>SEE: {std_err:.4f}",
         showarrow=False,
-        font=dict(size=12, color="black"),
+        font=dict(size=12, color="white"),
         align="left",
         bordercolor="black",
         borderwidth=1,
-        bgcolor="white",
+        # bgcolor="white",
     )
     # Update layout
     fig.update_layout(
@@ -174,7 +175,7 @@ def create_momentum_scatter(df, mom_name):
         yaxis_title="next_1d",
         plot_bgcolor=load_figure_template("SLATE"),
         margin=dict(t=0, b=0, r=0, l=0, pad=0),
-        showlegend=False
+        showlegend=False,
     )
 
     return fig

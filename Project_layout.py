@@ -8,7 +8,6 @@ app = Dash(__name__, external_stylesheets=[dbc.themes.SLATE, dbc.icons.BOOTSTRAP
 default_fig = go.Figure()
 default_fig.update_layout(
     template="plotly_dark",  # dark theme
-
 )
 
 # The layout function
@@ -109,20 +108,25 @@ def app_layout():
                                                 ),
                                                 dbc.Col(
                                                     dbc.Card(
-                                                        dag.AgGrid(
-                                                            id="momentum_signal_table",
-                                                            rowData=[],
-                                                            defaultColDef={
-                                                                "sortable": True,
-                                                                "filter": True,
-                                                                "resizable": True,
-                                                            },
-                                                            className="ag-theme-alpine",
-                                                            style={
-                                                                "height": "500px",
-                                                                "width": "100%",
-                                                            },
-                                                        )
+                                                        [
+                                                            dbc.CardHeader(id="signal_table_header"),
+                                                            dbc.CardBody(
+                                                                dag.AgGrid(
+                                                                    id="momentum_signal_table",
+                                                                    rowData=[],
+                                                                    defaultColDef={
+                                                                        "sortable": True,
+                                                                        "filter": True,
+                                                                        "resizable": True,
+                                                                    },
+                                                                    className="ag-theme-alpine",
+                                                                    style={
+                                                                        "height": "450px",
+                                                                        "width": "100%",
+                                                                    },
+                                                                ),
+                                                            ),
+                                                        ],
                                                     ),
                                                     width=4,
                                                 ),
@@ -200,37 +204,42 @@ def app_layout():
                                                 ),
                                                 dbc.Col(
                                                     dbc.Card(
-                                                        dag.AgGrid(
-                                                            id="mean_buysell_returns",
-                                                            rowData=[],
-                                                            columnDefs=[
-                                                                {
-                                                                    "field": "Date",
-                                                                    "headerName": "Date",
-                                                                    "width": "170px"
-                                                                },
-                                                                {
-                                                                    "field": "Buy Return",
-                                                                    "headerName": "Buy Return",
-                                                                    "width": "150px"
-                                                                },
-                                                                {
-                                                                    "field": "Sell Return",
-                                                                    "headerName": "Sell Return",
-                                                                    "width": "150px"
-                                                                },
-                                                            ],
-                                                            defaultColDef={
-                                                                "sortable": True,
-                                                                "filter": True,
-                                                                "resizable": True,
-                                                            },
-                                                            className="ag-theme-alpine",
-                                                            style={
-                                                                "height": "500px",
-                                                                "width": "100%",
-                                                            },
-                                                        )
+                                                        [
+                                                            dbc.CardHeader(id="perf_table_header"),
+                                                            dbc.CardBody(
+                                                                dag.AgGrid(
+                                                                    id="mean_buysell_returns",
+                                                                    rowData=[],
+                                                                    columnDefs=[
+                                                                        {
+                                                                            "field": "Date",
+                                                                            "headerName": "Date",
+                                                                            "width": "170px"
+                                                                        },
+                                                                        {
+                                                                            "field": "Buy Return",
+                                                                            "headerName": "Buy Return",
+                                                                            "width": "150px"
+                                                                        },
+                                                                        {
+                                                                            "field": "Sell Return",
+                                                                            "headerName": "Sell Return",
+                                                                            "width": "150px"
+                                                                        },
+                                                                    ],
+                                                                    defaultColDef={
+                                                                        "sortable": True,
+                                                                        "filter": True,
+                                                                        "resizable": True,
+                                                                    },
+                                                                    className="ag-theme-alpine",
+                                                                    style={
+                                                                        "height": "450px",
+                                                                        "width": "100%",
+                                                                    },
+                                                                ),
+                                                            ),
+                                                        ],
                                                     ),
                                                     width=4,
                                                 ),

@@ -33,7 +33,9 @@ df = get_raw_stock_data()
         Output("residuals_norm_header", "children"),
         Output("momentum_signal_table", "columnDefs"),
         Output("momentum_signal_table", "rowData"),
+        Output("signal_table_header", "children"),
         Output("mean_buysell_returns", "rowData"),
+        Output("perf_table_header", "children"),
         Output("scatter_return_plot", "figure"),
         Output("scatter_header", "children"),
         Output("bar_buysell_return", "figure"),
@@ -60,7 +62,7 @@ def sync_input(stock_selection, signal_name, performance_name):
 
     # Try to access the checklist header, catch exception if list is empty
     try:
-        fig_scatter_header = stock_selection
+        fig_scatter_header = stock_selection + " momentum signal vs next day return"
         fig_checklist = create_checklist_chart(df_price_changes)
         fig_checklist_header = stock_selection + " multi line chart"
     except IndexError:
@@ -85,12 +87,13 @@ def sync_input(stock_selection, signal_name, performance_name):
     fig_buysell_signal_table = df_price_changes[["Date", "Close", signal_name]].dropna()
     fig_buysell_signal_table = fig_buysell_signal_table.round(round_signal_cols)
     fig_buysell_signal_table_data = fig_buysell_signal_table.to_dict("records")
+    signal_table_header = stock_selection + " share price & daily momentum signal"
 
     signal_columnDefs = [
         {
             "field": "Date",
             "headerName": "Date",
-            "width": "200px"
+            "width": "150px"
         },
         {
             "field": "Close",
@@ -109,11 +112,12 @@ def sync_input(stock_selection, signal_name, performance_name):
     buy_av, sell_av = get_buysell_return(df_price_changes, performance_name, "next_1d")
     fig_buysell_table = get_yearly_buysell_return(df_price_changes, performance_name, "next_1d")
     fig_buysell_table = fig_buysell_table.round(round_perf_cols)
-    fig_buysell_table_data = fig_buysell_table.to_dict("records")
+    fig_buysell_perf_table_data = fig_buysell_table.to_dict("records")
+    perf_table_header = stock_selection + " daily return of buy/sell signal"
 
     # Create buysell bar chart
     fig_bar_return = create_buysell_bar_chart(buy_av, sell_av)
-    fig_bar_header = stock_selection + " buysell comparison"
+    fig_bar_header = stock_selection + " buy/sell return comparison"
 
     # Return all figures
     return (
@@ -127,7 +131,9 @@ def sync_input(stock_selection, signal_name, performance_name):
         fig_residual_header,
         signal_columnDefs,
         fig_buysell_signal_table_data,
-        fig_buysell_table_data,
+        signal_table_header,
+        fig_buysell_perf_table_data,
+        perf_table_header,
         fig_scatter_mom,
         fig_scatter_header,
         fig_bar_return,
