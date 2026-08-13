@@ -88,6 +88,7 @@ def app_layout():
                                                         value="prev_20d",
                                                         style={"width": "100%"},
                                                     ),
+                                                    width=2
                                                 ),
                                             ],
                                         ),
@@ -97,6 +98,11 @@ def app_layout():
                                                 dbc.Col(
                                                     dbc.Card(
                                                         [
+                                                            dcc.Checklist(
+                                                                id="outlier_checkbox",
+                                                                options=['  Trim outliers'],
+                                                                value=[]
+                                                            ),
                                                             dbc.CardHeader(id="signal_bar_header"),
                                                             dbc.CardBody(
                                                                 dcc.Graph(id="signal_bar_plot",
@@ -173,12 +179,28 @@ def app_layout():
                                                         value="buysell_20d",
                                                         style={"width": "100%"},
                                                     ),
+                                                    width=2
                                                 ),
                                             ],
                                         ),
                                         html.Br(),
                                         dbc.Row(
                                             [
+                                                dbc.Row(
+                                                    dbc.Container(
+                                                        dbc.Alert(
+                                                            id="conclusion_text",
+                                                            color="dark",
+                                                            style={
+                                                                "width": "100%",
+                                                                "border": "2px solid black",
+                                                                "text-align": "center",
+                                                                "font-size": "20px",
+                                                            },
+                                                        ),
+                                                        fluid=True,
+                                                    ),
+                                                ),
                                                 dbc.Col(
                                                     dbc.Card(
                                                         [
@@ -214,17 +236,19 @@ def app_layout():
                                                                         {
                                                                             "field": "Date",
                                                                             "headerName": "Date",
-                                                                            "width": "170px"
+                                                                            "flex": 4
                                                                         },
                                                                         {
                                                                             "field": "Buy Return",
                                                                             "headerName": "Buy Return",
-                                                                            "width": "150px"
+                                                                            "flex": 3,
+                                                                            "cellStyle": {"textAlign": "center"},
                                                                         },
                                                                         {
                                                                             "field": "Sell Return",
                                                                             "headerName": "Sell Return",
-                                                                            "width": "150px"
+                                                                            "flex": 3,
+                                                                            "cellStyle": {"textAlign": "center"},
                                                                         },
                                                                     ],
                                                                     defaultColDef={

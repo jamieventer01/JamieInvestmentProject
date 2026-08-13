@@ -45,26 +45,26 @@
 #
 # print("Download complete!")
 
-# import pandas as pd
+import pandas as pd
 import yfinance as yf
 from Project_helpers import Path  # Import the parameterised file path
 
 
-# multiStocks = pd.DataFrame()
-# ticker_symbols = ['AAPL', 'META']
+multiStocks = pd.DataFrame()
+ticker_symbols = ['AAPL', 'META']
 
-# for ticker in ticker_symbols:
-#     # Get stock's data
-#     one_stock = yf.Ticker(ticker)
-#     historical_data = one_stock.history(period="max")
-#
-#     # Write one stock to DataFrame
-#     df_historical = pd.DataFrame(historical_data)
-#     df_historical['Ticker'] = ticker
-#
-#     # Join one stock with previous data
-#     multiStocks = pd.concat([multiStocks, df_historical])
+for ticker in ticker_symbols:
+    #Get stock's data
+    one_stock = yf.Ticker(ticker)
+    historical_data = one_stock.history(period="max")
 
-# multiStocks.to_csv(Path)
+    # Write one stock to DataFrame
+    df_historical = pd.DataFrame(historical_data)
+    df_historical['Ticker'] = ticker
+
+    # Join one stock with previous data
+    multiStocks = pd.concat([multiStocks, df_historical])
+
+multiStocks.to_csv(Path)
 
 

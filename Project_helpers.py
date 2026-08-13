@@ -22,7 +22,7 @@ def get_raw_stock_data():
         df = pd.read_sql(query, conn)  # Fetches data into DataFrame
         return df.drop_duplicates(subset=["Date", "Ticker"])  # Returns data if successful
 
-    except mysql.connector.Error as e:
+    except mysql.connector.Error:
         print("Error: Unable to connect to the database.")
         return pd.DataFrame()  # Returns empty DataFrame to prevent crashes
 
@@ -78,7 +78,6 @@ def get_yearly_buysell_return(df, buysell_signal, fwd_return):
         sell_df.groupby("Date")[fwd_return].mean().reset_index(name="Sell Return")
     )
 
-    # Merge buy and sell returns on the year column
     yearly_return = pd.merge(buy_mean, sell_mean, on="Date", how="outer").fillna(0)
 
     return yearly_return

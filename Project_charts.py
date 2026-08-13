@@ -140,11 +140,11 @@ def create_momentum_scatter(df, mom_name):
         x=x,
         y=y,
         mode="markers",
-        marker={"color": "grey", "colorscale": "rainbow", "size": 2},
+        marker={"color": "grey", "size": 2},
     )
 
     regression_trace = go.Scatter(
-        x=np.sort(x),  # Sort x values for a smooth line
+        x=np.sort(x),  # Sort x values
         y=slope * np.sort(x) + intercept,  # Corresponding y values
         mode="lines",
         line=dict(color="yellow", width=2),
@@ -166,11 +166,10 @@ def create_momentum_scatter(df, mom_name):
         align="left",
         bordercolor="black",
         borderwidth=1,
-        # bgcolor="white",
+
     )
     # Update layout
     fig.update_layout(
-        # title="Scatter Plot with Regression Line",
         xaxis_title=x_name,
         yaxis_title="next_1d",
         plot_bgcolor=load_figure_template("SLATE"),
