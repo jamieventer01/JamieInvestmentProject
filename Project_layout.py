@@ -2,6 +2,7 @@ from dash import dcc, html, Dash
 import dash_ag_grid as dag
 import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
+from Project_constants import TICKERS
 
 app = Dash(__name__, external_stylesheets=[dbc.themes.SLATE, dbc.icons.BOOTSTRAP])
 
@@ -26,9 +27,9 @@ def app_layout():
                         dcc.Dropdown(
                             id="ticker_select",
                             options=[
-                                {"label": name, "value": name} for name in ['AAPL', 'META']
+                                {"label": name, "value": name} for name in TICKERS
                             ],
-                            value="AAPL",
+                            value=TICKERS[0],
                         ),
                         width=2
                     ),

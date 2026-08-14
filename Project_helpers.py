@@ -1,34 +1,35 @@
-import pandas as pd
-import numpy as np
-import mysql.connector
 import os
 import pandas as pd
-import mysql.connector
+import numpy as np
+from urllib.parse import quote_plus
+from sqlalchemy import create_engine
+from sqlalchemy.exc import SQLAlchemyError
 
 # This function retrieves raw stock data from my MySQL database
 def get_raw_stock_data():
-    db_config = {
-        "host": "localhost",
-        "user": "root",
-        "password": "Jamie!venter123",
-        "database": "investment_stocks",
-    }
+    password = os.environ.get("MYSQL_PASSWORD", "")
 
-    conn = None
+    if not password:
+        print("Error: MYSQL_PASSWORD environment variable is not set.")
+        return pd.DataFrame()
+
+    # quote_plus escapes special characters (e.g. '@') so they don't break the connection URL
+    connection_url = f"mysql+mysqlconnector://root:{quote_plus(password)}@localhost/investment_stocks"
+
+    engine = None
     try:
-        # Establish connection
-        conn = mysql.connector.connect(**db_config)
+        engine = create_engine(connection_url)
         query = "SELECT * FROM share_prices"
-        df = pd.read_sql(query, conn)  # Fetches data into DataFrame
+        df = pd.read_sql(query, engine)  # Fetches data into DataFrame
         return df.drop_duplicates(subset=["Date", "Ticker"])  # Returns data if successful
 
-    except mysql.connector.Error:
-        print("Error: Unable to connect to the database.")
+    except SQLAlchemyError as e:
+        print(f"Error: Unable to connect to the database. ({e})")
         return pd.DataFrame()  # Returns empty DataFrame to prevent crashes
 
     finally:
-        if conn is not None and conn.is_connected():
-            conn.close()
+        if engine is not None:
+            engine.dispose()
 
 
 # This function calculates percentage change over specified periods and assigns buy/sell signals.
@@ -81,5 +82,3 @@ def get_yearly_buysell_return(df, buysell_signal, fwd_return):
     yearly_return = pd.merge(buy_mean, sell_mean, on="Date", how="outer").fillna(0)
 
     return yearly_return
-
-

@@ -4,3 +4,6 @@ venv/
 .idea/
 .DS_Store
 repo.bundle
+_to_delete/
+refresh_log.txt
+com.jamieventer.investmenttradingproject.refresh.plist

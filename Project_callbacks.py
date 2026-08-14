@@ -76,7 +76,6 @@ def sync_input(stock_selection, signal_name, performance_name, outlier_check):
         df_stock_data = df.loc[df["Ticker"] == stock_selection]
         df_stock_data = df_stock_data.sort_values(by=["Date"], ascending=True)
 
-        df_stock_data['Date'] = df_stock_data['Date'].str.strip()
         df_stock_data['Date'] = pd.to_datetime(df_stock_data['Date'], errors='coerce', utc=True).dt.date
 
         # Calculate price changes
